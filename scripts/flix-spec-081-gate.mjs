@@ -5,7 +5,7 @@ import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const lanes = ['oracle_conformance', 'recovery_conformance', 'diagnostic_conformance'];
-const approvedEnumRecovery = 'declarations__enum-shorthand-with-body.json|fixtures/negative/declarations__enum-shorthand-with-body.flix.Root[0].Decl.Enum[1]|kind';
+const approved = JSON.parse(readFileSync(new URL('../conformance/accepted-081-added.json', import.meta.url), 'utf8'));
 
 /**
  * Validate a local 0.81 report without accepting newly observed identities.
@@ -34,7 +34,7 @@ export function validate081(report, historical) {
           Math.round(100 * lane.nodesCompared / lane.nodesExpected) !== lane.depthPercent || lane.depthPercent < floor) errors.push(`${name}: depth`);
     }
     const accepted = new Set(historical.lanes[name]);
-    if (name === 'recovery_conformance') accepted.add(approvedEnumRecovery);
+    for (const id of approved.lanes[name]) accepted.add(id);
     const seen = new Set();
     for (const d of lane.divergences) {
       const id = `${d.fixture}|${d.path}|${d.reason}`;

@@ -1,0 +1,21 @@
+{
+  "note": "Owner approved the eleven identities from three invalid 0.81 fixtures; the published 0.80 gate remains mandatory.",
+  "lanes": {
+    "oracle_conformance": [
+      "declarations__effectful-operation.json|fixtures/negative/declarations__effectful-operation.flix.Root[0].Decl.Effect[1]|arity",
+      "declarations__effectful-operation.json|fixtures/negative/declarations__effectful-operation.flix.Root[0]|arity",
+      "expressions__missing-binary-operator.json|fixtures/negative/expressions__missing-binary-operator.flix.Root[0].Decl.Def[3].Expr.Block[0]|kind",
+      "expressions__missing-binary-operator.json|fixtures/negative/expressions__missing-binary-operator.flix.Root[0].Decl.Def[3]|arity"
+    ],
+    "recovery_conformance": [
+      "declarations__effectful-operation.json|fixtures/negative/declarations__effectful-operation.flix.Root[0].Decl.Effect[1]|arity",
+      "declarations__effectful-operation.json|fixtures/negative/declarations__effectful-operation.flix.Root[0]|arity",
+      "declarations__enum-shorthand-with-body.json|fixtures/negative/declarations__enum-shorthand-with-body.flix.Root[0].Decl.Enum[1]|kind",
+      "declarations__enum-shorthand-with-body.json|fixtures/negative/declarations__enum-shorthand-with-body.flix.Root[0].Decl.Enum[2]|kind",
+      "declarations__enum-shorthand-with-body.json|fixtures/negative/declarations__enum-shorthand-with-body.flix.Root[0]|arity",
+      "expressions__missing-binary-operator.json|fixtures/negative/expressions__missing-binary-operator.flix.Root[0].Decl.Def[3].Expr.Block[0]|kind",
+      "expressions__missing-binary-operator.json|fixtures/negative/expressions__missing-binary-operator.flix.Root[0].Decl.Def[3]|arity"
+    ],
+    "diagnostic_conformance": []
+  }
+}

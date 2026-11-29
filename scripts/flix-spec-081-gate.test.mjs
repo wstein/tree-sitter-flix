@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {validate081} from './flix-spec-081-gate.mjs';
 
@@ -32,4 +33,32 @@ test('missing coverage, provenance, invariant and depth fail closed', () => {
     }, r => r.lanes.oracle_conformance.divergenceCount++]) {
     const r = report(); mutate(r); assert.ok(validate081(r, historical).length);
   }
+});
+
+test('the approved 0.81 identities pass, but an equal-count replacement fails', () => {
+  const r = report();
+  const effect = 'fixtures/negative/declarations__effectful-operation.flix.Root[0]';
+  const binary = 'fixtures/negative/expressions__missing-binary-operator.flix.Root[0].Decl.Def[3]';
+  const newStructure = [
+    divergence('declarations__effectful-operation.json', effect, 'arity'),
+    divergence('declarations__effectful-operation.json', `${effect}.Decl.Effect[1]`, 'arity'),
+    divergence('expressions__missing-binary-operator.json', binary, 'arity'),
+    divergence('expressions__missing-binary-operator.json', `${binary}.Expr.Block[0]`, 'kind'),
+  ];
+  const enumPath = 'fixtures/negative/declarations__enum-shorthand-with-body.flix.Root[0]';
+  const recovery = [...newStructure,
+    divergence('declarations__enum-shorthand-with-body.json', enumPath, 'arity'),
+    divergence('declarations__enum-shorthand-with-body.json', `${enumPath}.Decl.Enum[2]`, 'kind')];
+  for (const [name, extra] of [['oracle_conformance', newStructure], ['recovery_conformance', recovery]]) {
+    const lane = r.lanes[name]; lane.divergences.push(...extra);
+    lane.divergenceCount = lane.divergencesListed = lane.divergences.length;
+  }
+  assert.deepEqual(validate081(r, historical), []);
+  const stored = JSON.parse(readFileSync(new URL('../conformance/accepted-081-added.json', import.meta.url), 'utf8'));
+  const identities = ds => ds.map(d => `${d.fixture}|${d.path}|${d.reason}`).sort();
+  assert.deepEqual(stored.lanes.oracle_conformance.slice().sort(), identities(newStructure));
+  assert.deepEqual(stored.lanes.recovery_conformance.slice().sort(), identities([...recovery, permitted]));
+  assert.deepEqual(stored.lanes.diagnostic_conformance, []);
+  r.lanes.oracle_conformance.divergences[0] = divergence('replacement.json', 'Root[0]', 'kind');
+  assert.deepEqual(validate081(r, historical), ['oracle_conformance: unexpected replacement.json|Root[0]|kind']);
 });
