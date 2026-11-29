@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
+import {execFileSync, spawnSync} from 'node:child_process';
 import {mkdtempSync, writeFileSync, rmSync, readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -106,6 +106,26 @@ test('documentation of a real local definition attaches without a misplaced diag
     const local = nodes(tree).find(node => node.kind === 'local_def_expression');
     assert.ok(local, 'the real parser must retain its native local-definition node');
     assert.equal(local.children[0].kind, 'doc_comment');
+  } finally {
+    rmSync(dir, {recursive: true});
+  }
+});
+
+test('enum shorthand with a body rejects and retains its case body in recovery', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'flix-enum-recovery-'));
+  try {
+    const file = join(dir, 'enum.flix');
+    writeFileSync(file, 'enum E(Int32) {\n    case C\n}\n');
+    const result = spawnSync('tree-sitter', ['parse', '--rebuild', file], {
+      cwd: new URL('..', import.meta.url), encoding: 'utf8',
+    });
+    assert.equal(result.status, 1, 'tree-sitter must report a parse error');
+    const tree = parseSExpression(result.stdout);
+    const declaration = tree.children[0];
+    assert.equal(declaration.kind, 'enum_declaration');
+    assert.deepEqual(declaration.children.map(node => node.kind), ['name_upper', 'ERROR', 'enum_body']);
+    assert.equal(declaration.children[1].children[0].kind, 'case_body');
+    assert.equal(declaration.children[2].children[0].kind, 'enum_case');
   } finally {
     rmSync(dir, {recursive: true});
   }
