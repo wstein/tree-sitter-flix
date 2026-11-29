@@ -418,7 +418,7 @@ function main(argv) {
  * @param {*} options.baseline
  * @returns {number} Exit status.
  */
-function runWithData({specDir, outDir, compare, remeasure, runner, artifactVersion, baseline}) {
+export function runWithData({specDir, outDir, compare, remeasure, runner, artifactVersion, baseline}) {
   const fixturesDir = join(specDir, 'fixtures');
   if (!existsSync(fixturesDir)) {
     console.error('error: verified data has no fixtures/');

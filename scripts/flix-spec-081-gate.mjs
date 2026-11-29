@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Draft validator for a local 0.81 measurement. The published 0.80 gate remains mandatory.
 import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -44,6 +45,28 @@ export function validate081(report, historical) {
     }
   }
   return errors;
+}
+
+/**
+ * Require the historic gate before the candidate measurement.
+ *
+ * @param {*} steps - Historic and candidate callbacks.
+ * @returns {void}
+ */
+export function executeDraft({historic, candidate}) {
+  historic();
+  candidate();
+}
+
+/**
+ * Check candidate runner bytes against their local development pin.
+ *
+ * @param {Buffer} bytes - Runner bytes.
+ * @param {string} digest - Expected SHA-256.
+ * @returns {void}
+ */
+export function verifyRunner(bytes, digest) {
+  if (createHash('sha256').update(bytes).digest('hex') !== digest) throw Error('candidate runner SHA-256 mismatch');
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
