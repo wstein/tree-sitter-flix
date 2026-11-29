@@ -22,7 +22,7 @@ FLIX_SPEC_VERSION=0.80.0-20261115.222714-1 \
 FLIX_SPEC_081=/absolute/081-data \
 FLIX_SPEC_081_DATA=/absolute/flix-spec-0.81.0-20261129.204855-1.jar \
 FLIX_SPEC_081_RUNNER=/absolute/flix-spec-runner-0.81.0-20261129.204855-1.jar \
-npm run conformance:081-draft
+node scripts/flix-spec-081-draft.mjs
 ```
 
 This runs the 0.80 full and historical gates first. It verifies the snapshot
