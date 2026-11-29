@@ -80,9 +80,10 @@ function commaSep1(rule) {
 function enumTail($) {
   return [
     optional($.type_parameter_list),
-    optional($.case_body),
-    optional($.derivations),
-    optional($.enum_body),
+    choice(
+      seq($.case_body, optional($.derivations)),
+      seq(optional($.derivations), optional($.enum_body)),
+    ),
   ];
 }
 
