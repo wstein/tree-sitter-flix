@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Local development artifacts only; this does not qualify or publish a release.
+// Timestamped snapshot only; this does not qualify or publish a stable release.
 import {execFileSync} from 'node:child_process';
 import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -40,7 +40,7 @@ try {
         if (errors.length) throw Error(errors.join('\n'));
       }),
     });
-    console.log('0.80 published gate and local 0.81 candidate passed');
+    console.log('0.80 published gate and 0.81 snapshot candidate passed');
   } finally {
     rmSync(temp, {recursive: true, force: true});
   }
