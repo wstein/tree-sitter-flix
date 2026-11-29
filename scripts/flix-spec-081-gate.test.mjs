@@ -62,3 +62,24 @@ test('the approved 0.81 identities pass, but an equal-count replacement fails', 
   r.lanes.oracle_conformance.divergences[0] = divergence('replacement.json', 'Root[0]', 'kind');
   assert.deepEqual(validate081(r, historical), ['oracle_conformance: unexpected replacement.json|Root[0]|kind']);
 });
+
+test('draft execution stops when either historic or candidate work fails', async () => {
+  const {executeDraft} = await import('./flix-spec-081-gate.mjs');
+  const calls = [];
+  assert.throws(() => executeDraft({historic: () => {
+    calls.push('historic');
+    throw Error('failed');
+  },
+  candidate: () => calls.push('candidate')}));
+  assert.deepEqual(calls, ['historic']);
+  assert.throws(() => executeDraft({historic: () => calls.push('historic'), candidate: () => {
+    throw Error('failed');
+  }}));
+});
+
+test('candidate runner bytes must match the pinned digest', async () => {
+  const {verifyRunner} = await import('./flix-spec-081-gate.mjs');
+  const digest = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad';
+  assert.doesNotThrow(() => verifyRunner(Buffer.from('abc'), digest));
+  assert.throws(() => verifyRunner(Buffer.from('abd'), digest), /runner SHA-256 mismatch/);
+});
