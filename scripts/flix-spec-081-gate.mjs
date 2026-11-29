@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Draft validator for a local 0.81 measurement. The published 0.80 gate remains mandatory.
+// Draft validator for a snapshot 0.81 measurement. The published 0.80 gate remains mandatory.
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {resolve} from 'node:path';
@@ -9,7 +9,7 @@ const lanes = ['oracle_conformance', 'recovery_conformance', 'diagnostic_conform
 const approved = JSON.parse(readFileSync(new URL('../conformance/accepted-081-added.json', import.meta.url), 'utf8'));
 
 /**
- * Validate a local 0.81 report without accepting newly observed identities.
+ * Validate a snapshot 0.81 report without accepting newly observed identities.
  *
  * @param {*} report - Runner report.
  * @param {*} historical - The owner-approved 0.80 identity set.
@@ -32,10 +32,12 @@ export function validate081(report, historical) {
     if (name !== 'diagnostic_conformance') {
       const floor = name === 'oracle_conformance' ? 95 : 78;
       if (!Number.isInteger(lane.nodesExpected) || lane.nodesExpected <= 0 || !Number.isInteger(lane.nodesCompared) ||
+          lane.nodesCompared < 0 || lane.nodesCompared > lane.nodesExpected ||
           Math.round(100 * lane.nodesCompared / lane.nodesExpected) !== lane.depthPercent || lane.depthPercent < floor) errors.push(`${name}: depth`);
     }
     const accepted = new Set(historical.lanes[name]);
     for (const id of approved.lanes[name]) accepted.add(id);
+    if (name === 'diagnostic_conformance') accepted.delete('operator-error.json|fixtures/negative/operator-error.flix|accept-reject');
     const seen = new Set();
     for (const d of lane.divergences) {
       const id = `${d.fixture}|${d.path}|${d.reason}`;
@@ -59,7 +61,7 @@ export function executeDraft({historic, candidate}) {
 }
 
 /**
- * Check candidate runner bytes against their local development pin.
+ * Check candidate runner bytes against their timestamped snapshot pin.
  *
  * @param {Buffer} bytes - Runner bytes.
  * @param {string} digest - Expected SHA-256.

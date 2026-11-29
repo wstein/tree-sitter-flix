@@ -83,3 +83,16 @@ test('candidate runner bytes must match the pinned digest', async () => {
   assert.doesNotThrow(() => verifyRunner(Buffer.from('abc'), digest));
   assert.throws(() => verifyRunner(Buffer.from('abd'), digest), /runner SHA-256 mismatch/);
 });
+
+test('retired 0.80 diagnostic and impossible depth are rejected', () => {
+  const r = report();
+  const retired = 'operator-error.json|fixtures/negative/operator-error.flix|accept-reject';
+  const old = structuredClone(historical); old.lanes.diagnostic_conformance.push(retired);
+  r.lanes.diagnostic_conformance.divergences.push(divergence(...retired.split('|')));
+  r.lanes.diagnostic_conformance.divergenceCount++;
+  r.lanes.diagnostic_conformance.divergencesListed++;
+  assert.ok(validate081(r, old).some(x => x.includes(`unexpected ${retired}`)));
+  const impossible = report(); impossible.lanes.oracle_conformance.nodesCompared = 104;
+  impossible.lanes.oracle_conformance.depthPercent = 104;
+  assert.ok(validate081(impossible, old).includes('oracle_conformance: depth'));
+});
